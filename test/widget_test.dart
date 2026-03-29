@@ -7,10 +7,21 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:real_estate/app/app.dart';
+import 'package:real_estate/services/preferences_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('App renders splash content', (WidgetTester tester) async {
-    await tester.pumpWidget(const RealEstateApp());
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final preferences = PreferencesService(prefs);
+    PreferencesService.register(preferences);
+
+    await tester.pumpWidget(RealEstateApp(preferences: preferences));
+    await tester.pump(); // post-frame: splash schedules navigation timer
     expect(find.text('Find Your Perfect Space'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
   });
 }

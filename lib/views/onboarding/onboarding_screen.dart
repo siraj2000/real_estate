@@ -2,7 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../app/routes.dart';
+import '../../services/preferences_service.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/l10n.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -15,26 +17,38 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _controller = PageController();
   int index = 0;
 
-  final slides = const [
-    (
-      'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1200',
-      'Discover Your Dream Home',
-      'Explore thousands of premium listings with immersive galleries.',
-    ),
-    (
-      'https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=1200',
-      'Find Nearby Properties',
-      'Use map and smart filters to narrow your search quickly.',
-    ),
-    (
-      'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1200',
-      'Connect With Trusted Agents',
-      'Message property owners and schedule visits in a few taps.',
-    ),
+  Future<void> _finishOnboarding(BuildContext context) async {
+    await PreferencesService.instance.setOnboardingComplete();
+    if (!context.mounted) return;
+    Navigator.pushReplacementNamed(context, AppRoutes.auth);
+  }
+
+  final slideImages = const [
+    'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1200',
+    'https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=1200',
+    'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1200',
   ];
 
   @override
   Widget build(BuildContext context) {
+    final slides = [
+      (
+        slideImages[0],
+        context.l10n.onboardingTitle1,
+        context.l10n.onboardingBody1,
+      ),
+      (
+        slideImages[1],
+        context.l10n.onboardingTitle2,
+        context.l10n.onboardingBody2,
+      ),
+      (
+        slideImages[2],
+        context.l10n.onboardingTitle3,
+        context.l10n.onboardingBody3,
+      ),
+    ];
+
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -56,8 +70,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(18),
+                color: Colors.black.withValues(alpha: 0.42),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: Colors.white24),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    blurRadius: 28,
+                    offset: const Offset(0, 14),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,7 +110,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ElevatedButton(
                     onPressed: () {
                       if (index == slides.length - 1) {
-                        Navigator.pushReplacementNamed(context, AppRoutes.auth);
+                        _finishOnboarding(context);
                       } else {
                         _controller.nextPage(
                           duration: const Duration(milliseconds: 250),
@@ -97,7 +119,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       }
                     },
                     child: Text(
-                      index == slides.length - 1 ? 'Get Started' : 'Next Step',
+                      index == slides.length - 1
+                          ? context.l10n.getStarted
+                          : context.l10n.nextStep,
                     ),
                   ),
                 ],
@@ -108,9 +132,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             top: 52,
             right: 18,
             child: TextButton(
-              onPressed: () =>
-                  Navigator.pushReplacementNamed(context, AppRoutes.auth),
-              child: const Text('Skip', style: TextStyle(color: Colors.white)),
+              onPressed: () => _finishOnboarding(context),
+              child: Text(
+                context.l10n.skip,
+                style: const TextStyle(color: Colors.white),
+              ),
             ),
           ),
         ],

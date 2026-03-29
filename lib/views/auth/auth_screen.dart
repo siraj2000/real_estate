@@ -4,7 +4,9 @@ import '../../app/routes.dart';
 import '../../controllers/auth_controller.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_text_field.dart';
+import '../../core/widgets/premium_card.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/l10n.dart';
 import '../../providers/auth_provider.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -24,7 +26,7 @@ class _AuthScreenState extends State<AuthScreen> {
     final auth = context.watch<AuthProvider>();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sign In'),
+        title: Text(context.l10n.signIn),
         actions: [
           IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert)),
         ],
@@ -41,6 +43,13 @@ class _AuthScreenState extends State<AuthScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.4),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
                 ),
                 child: const Icon(
                   Icons.bolt_rounded,
@@ -52,121 +61,131 @@ class _AuthScreenState extends State<AuthScreen> {
             const SizedBox(height: 12),
             Center(
               child: Text(
-                'Welcome Back',
+                context.l10n.welcomeBack,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
             ),
             const SizedBox(height: 4),
-            const Center(
-              child: Text('Enter your credentials to access your account'),
-            ),
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF1F4F8),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE7EBF0)),
-              ),
-              child: Row(
+            Center(child: Text(context.l10n.enterCredentials)),
+            PremiumCard(
+              margin: const EdgeInsets.only(top: 22),
+              padding: const EdgeInsets.all(18),
+              radius: 20,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: _AuthTab(
-                      label: 'Login',
-                      selected: isLogin,
-                      onTap: () => setState(() => isLogin = true),
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F4F8),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFE7EBF0)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _AuthTab(
+                            label: context.l10n.login,
+                            selected: isLogin,
+                            onTap: () => setState(() => isLogin = true),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _AuthTab(
+                            label: context.l10n.register,
+                            selected: !isLogin,
+                            onTap: () => setState(() => isLogin = false),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _AuthTab(
-                      label: 'Register',
-                      selected: !isLogin,
-                      onTap: () => setState(() => isLogin = false),
-                    ),
+                  const SizedBox(height: 20),
+                  CustomTextField(
+                    hint: context.l10n.emailOrPhone,
+                    icon: Icons.email_outlined,
+                  ),
+                  const SizedBox(height: 12),
+                  CustomTextField(
+                    hint: context.l10n.password,
+                    icon: Icons.lock_outline,
+                    obscure: true,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Checkbox(
+                        value: rememberMe,
+                        onChanged: (v) =>
+                            setState(() => rememberMe = v ?? true),
+                      ),
+                      Text(context.l10n.rememberMe),
+                      const Spacer(),
+                      TextButton(
+                        onPressed: () {},
+                        child: Text(context.l10n.forgotPassword),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  CustomButton(
+                    text: auth.isLoading
+                        ? context.l10n.pleaseWait
+                        : (isLogin
+                              ? context.l10n.signIn
+                              : context.l10n.createAccount),
+                    onPressed: () async {
+                      await controller.login(auth, 'demo@demo.com', '123456');
+                      if (!context.mounted) return;
+                      Navigator.pushReplacementNamed(context, AppRoutes.home);
+                    },
+                  ),
+                  const SizedBox(height: 22),
+                  Row(
+                    children: [
+                      const Expanded(child: Divider()),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Text(
+                          context.l10n.orContinueWith,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black54,
+                          ),
+                        ),
+                      ),
+                      const Expanded(child: Divider()),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () {},
+                          child: const Icon(Icons.apple),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () {},
+                          child: const Icon(Icons.g_mobiledata),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () {},
+                          child: const Icon(Icons.facebook),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 20),
-            const CustomTextField(
-              hint: 'name@example.com',
-              icon: Icons.email_outlined,
-            ),
-            const SizedBox(height: 12),
-            const CustomTextField(
-              hint: 'Password',
-              icon: Icons.lock_outline,
-              obscure: true,
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Checkbox(
-                  value: rememberMe,
-                  onChanged: (v) => setState(() => rememberMe = v ?? true),
-                ),
-                const Text('Remember me'),
-                const Spacer(),
-                TextButton(
-                  onPressed: () {},
-                  child: const Text('Forgot Password?'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            CustomButton(
-              text: auth.isLoading
-                  ? 'Please wait...'
-                  : (isLogin ? 'Sign In' : 'Create Account'),
-              onPressed: () async {
-                await controller.login(auth, 'demo@demo.com', '123456');
-                if (!context.mounted) return;
-                Navigator.pushReplacementNamed(context, AppRoutes.home);
-              },
-            ),
-            const SizedBox(height: 22),
-            Row(
-              children: const [
-                Expanded(child: Divider()),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10),
-                  child: Text(
-                    'OR CONTINUE WITH',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.black54,
-                    ),
-                  ),
-                ),
-                Expanded(child: Divider()),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {},
-                    child: const Icon(Icons.apple),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {},
-                    child: const Icon(Icons.g_mobiledata),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {},
-                    child: const Icon(Icons.facebook),
-                  ),
-                ),
-              ],
             ),
           ],
         ),

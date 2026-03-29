@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
+import '../utils/l10n.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -21,14 +22,14 @@ class BottomNavBar extends StatelessWidget {
           _NavItem(
             icon: Icons.home_outlined,
             selectedIcon: Icons.home,
-            label: 'Home',
+            label: context.l10n.homeTab,
             isSelected: currentIndex == 0,
             onTap: () => onTap(0),
           ),
           _NavItem(
             icon: Icons.search,
             selectedIcon: Icons.search,
-            label: 'Search',
+            label: context.l10n.searchTab,
             isSelected: currentIndex == 1,
             onTap: () => onTap(1),
           ),
@@ -54,14 +55,14 @@ class BottomNavBar extends StatelessWidget {
           _NavItem(
             icon: Icons.favorite_border,
             selectedIcon: Icons.favorite,
-            label: 'Favs',
+            label: context.l10n.favsTab,
             isSelected: currentIndex == 3,
             onTap: () => onTap(3),
           ),
           _NavItem(
             icon: Icons.person_outline,
             selectedIcon: Icons.person,
-            label: 'Profile',
+            label: context.l10n.profileTab,
             isSelected: currentIndex == 4,
             onTap: () => onTap(4),
           ),

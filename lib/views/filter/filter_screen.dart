@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/utils/l10n.dart';
+import '../../core/widgets/premium_card.dart';
+import '../../core/widgets/screen_section_label.dart';
 import '../../providers/filter_provider.dart';
 
 class FilterScreen extends StatelessWidget {
@@ -9,67 +13,94 @@ class FilterScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<FilterProvider>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Filter')),
+      appBar: AppBar(title: Text(context.l10n.filter)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
-          const Text('Purpose', style: TextStyle(fontWeight: FontWeight.w700)),
+          ScreenSectionLabel(context.l10n.purpose),
+          PremiumCard(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.all(14),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  label: Text(context.l10n.forSale),
+                  selected: provider.filter.purpose == 'Sale',
+                  onSelected: (_) => provider.setPurpose('Sale'),
+                ),
+                ChoiceChip(
+                  label: Text(context.l10n.forRent),
+                  selected: provider.filter.purpose == 'Rent',
+                  onSelected: (_) => provider.setPurpose('Rent'),
+                ),
+              ],
+            ),
+          ),
+          ScreenSectionLabel(context.l10n.propertyType),
+          PremiumCard(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.all(14),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  label: Text(context.l10n.apartment),
+                  selected: provider.filter.type == 'Apartment',
+                  onSelected: (_) => provider.setType('Apartment'),
+                ),
+                ChoiceChip(
+                  label: Text(context.l10n.villa),
+                  selected: provider.filter.type == 'Villa',
+                  onSelected: (_) => provider.setType('Villa'),
+                ),
+                ChoiceChip(
+                  label: Text(context.l10n.land),
+                  selected: provider.filter.type == 'Land',
+                  onSelected: (_) => provider.setType('Land'),
+                ),
+                ChoiceChip(
+                  label: Text(context.l10n.office),
+                  selected: provider.filter.type == 'Office',
+                  onSelected: (_) => provider.setType('Office'),
+                ),
+              ],
+            ),
+          ),
+          ScreenSectionLabel(context.l10n.bedrooms),
+          PremiumCard(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.all(14),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [1, 2, 3, 4, 5]
+                  .map(
+                    (e) => ChoiceChip(
+                      label: Text('$e'),
+                      selected: provider.filter.bedrooms == e,
+                      onSelected: (_) => provider.setBedrooms(e),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
+          PremiumCard(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: EdgeInsets.zero,
+            child: SwitchListTile(
+              value: provider.filter.furnished,
+              onChanged: provider.setFurnished,
+              title: Text(context.l10n.furnishedOnly),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            ),
+          ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: ['Sale', 'Rent']
-                .map(
-                  (e) => ChoiceChip(
-                    label: Text(e),
-                    selected: provider.filter.purpose == e,
-                    onSelected: (_) => provider.setPurpose(e),
-                  ),
-                )
-                .toList(),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Property Type',
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: ['Apartment', 'Villa', 'Land', 'Office']
-                .map(
-                  (e) => ChoiceChip(
-                    label: Text(e),
-                    selected: provider.filter.type == e,
-                    onSelected: (_) => provider.setType(e),
-                  ),
-                )
-                .toList(),
-          ),
-          const SizedBox(height: 16),
-          const Text('Bedrooms', style: TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [1, 2, 3, 4, 5]
-                .map(
-                  (e) => ChoiceChip(
-                    label: Text('$e'),
-                    selected: provider.filter.bedrooms == e,
-                    onSelected: (_) => provider.setBedrooms(e),
-                  ),
-                )
-                .toList(),
-          ),
-          const SizedBox(height: 16),
-          SwitchListTile(
-            value: provider.filter.furnished,
-            onChanged: provider.setFurnished,
-            title: const Text('Furnished Only'),
-          ),
-          const SizedBox(height: 14),
           ElevatedButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Apply Filters'),
+            child: Text(context.l10n.applyFilters),
           ),
         ],
       ),

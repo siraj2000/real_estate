@@ -2,6 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../app/routes.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/utils/l10n.dart';
+import '../../core/widgets/premium_card.dart';
 import '../../core/widgets/property_tag.dart';
 import '../../providers/property_provider.dart';
 
@@ -25,14 +28,20 @@ class MapScreen extends StatelessWidget {
             top: 55,
             left: 16,
             right: 16,
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search Los Angeles, CA',
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
+            child: PremiumCard(
+              margin: EdgeInsets.zero,
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              radius: 18,
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: context.l10n.searchHint,
+                  filled: true,
+                  fillColor: const Color(0xFFF1F4F8),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  prefixIcon: const Icon(Icons.search, color: Colors.black45),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 ),
               ),
             ),
@@ -46,17 +55,34 @@ class MapScreen extends StatelessWidget {
             left: 16,
             right: 16,
             bottom: 20,
-            child: Card(
+            child: PremiumCard(
+              margin: EdgeInsets.zero,
+              padding: EdgeInsets.zero,
+              radius: 18,
               child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 leading: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                   child: CachedNetworkImage(
                     imageUrl: property.imageUrl,
-                    width: 75,
+                    width: 72,
+                    height: 72,
                     fit: BoxFit.cover,
+                    errorWidget: (_, __, ___) => Container(
+                      width: 72,
+                      height: 72,
+                      color: AppColors.border,
+                      child: const Icon(Icons.home_outlined),
+                    ),
                   ),
                 ),
-                title: Text(property.title),
+                title: Text(
+                  property.title,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
                 subtitle: Text(property.location),
                 trailing: TextButton(
                   onPressed: () => Navigator.pushNamed(
@@ -64,7 +90,7 @@ class MapScreen extends StatelessWidget {
                     AppRoutes.details,
                     arguments: property,
                   ),
-                  child: const Text('Details'),
+                  child: Text(context.l10n.details),
                 ),
               ),
             ),

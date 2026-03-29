@@ -21,6 +21,11 @@ class PropertyProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void addProperty(PropertyModel property) {
+    properties = [property, ...properties];
+    notifyListeners();
+  }
+
   List<PropertyModel> get featured =>
       properties.where((e) => e.isFeatured).toList();
   List<PropertyModel> get favorites =>

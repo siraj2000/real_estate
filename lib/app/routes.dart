@@ -14,6 +14,7 @@ import '../views/profile/profile_screen.dart';
 import '../views/property_details/property_details_screen.dart';
 import '../views/search/search_results_screen.dart';
 import '../views/splash/splash_screen.dart';
+import '../views/common/placeholder_screen.dart';
 
 class AppRoutes {
   static const splash = '/';
@@ -30,6 +31,7 @@ class AppRoutes {
   static const notifications = '/notifications';
   static const chat = '/chat';
   static const profile = '/profile';
+  static const placeholder = '/placeholder';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -62,6 +64,14 @@ class AppRoutes {
         return _page(const ChatScreen());
       case profile:
         return _page(const ProfileScreen());
+      case placeholder:
+        final args = settings.arguments as Map<String, String>? ?? {};
+        return _page(
+          PlaceholderScreen(
+            title: args['title'] ?? 'Coming Soon',
+            subtitle: args['subtitle'] ?? 'This screen is under development.',
+          ),
+        );
       default:
         return _page(
           const Scaffold(body: Center(child: Text('Route not found'))),
